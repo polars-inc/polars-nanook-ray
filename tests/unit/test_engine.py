@@ -379,7 +379,7 @@ def test_engine_environment() -> None:
     )
 
     expected = {
-        "PLC_LOG_LEVEL": "trace",
+        "RUST_LOG": "info,object_store=off,pc_=trace",
         "RUST_BACKTRACE": "1",
         "POLARS_EULA_ACCEPTED": "yes",
         "FOO": "bar",
