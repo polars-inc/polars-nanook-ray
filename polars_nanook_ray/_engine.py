@@ -78,7 +78,7 @@ def _local_storage(*locations: "Storage | None") -> list[str]:
 def scheduler_env(spec: "ClusterSpec") -> dict[str, str]:
     """Return the environment of the scheduler's engine process."""
     return {
-        "PLC_LOG_LEVEL": spec.log_level,
+        "RUST_LOG": f"info,object_store=off,pc_={spec.log_level}",
         "RUST_BACKTRACE": "full",
         **({"POLARS_EULA_ACCEPTED": "yes"} if spec.accept_eula else {}),
         **spec.env_vars,
