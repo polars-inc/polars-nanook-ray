@@ -1,7 +1,7 @@
 mypy==1.20.1
-polars==2.1.0
-polars-nanook==0.13.0
-polars-nanook-compute==0.10.1; sys_platform == 'linux'
+polars==2.2.0
+polars-nanook==0.14.0
+polars-nanook-compute==0.11.1; sys_platform == 'linux'
 psutil==7.2.2
 pydantic==2.13.4
 pytest==9.1.1
