@@ -140,6 +140,7 @@ def render_scheduler(
         "observatory": _observatory(spec, ports),
         "monitoring": _monitoring(),
         "scaling": _scaling(spec, scaler_port),
+        **_auth(spec),
     }
     return toml.dumps(_merge(doc, spec.scheduler_overrides))
 
@@ -238,15 +239,22 @@ def _secured(spec: "ClusterSpec", bind_port: int) -> dict:
             "private_key_file": tls.key_file,
         }
     }
-    if tls.auth is not None:
-        service["auth"] = {
-            "jwks": {
-                "url": tls.auth.url,
-                "issuers": tls.auth.issuer,
-                "audience": tls.auth.audience,
-            }
-        }
     return service
+
+
+def _auth(spec: "ClusterSpec") -> dict:
+    """Return the JWT check, one setting for the whole engine; empty without one.
+
+    polars-nanook-compute 0.11.2 applies it to the client port and the dashboard's
+    API, and ignores it within a service; 0.11.1 refuses it here.
+    """
+    if spec.tls is None or (auth := spec.tls.auth) is None:
+        return {}
+    return {
+        "auth": {
+            "jwks": {"url": auth.url, "issuers": auth.issuer, "audience": auth.audience}
+        }
+    }
 
 
 def _scheduler(spec: "ClusterSpec", ports: typing.Mapping[str, int]) -> dict:

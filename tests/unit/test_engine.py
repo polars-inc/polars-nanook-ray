@@ -222,19 +222,23 @@ def test_tls_and_auth_secure_client_port_and_dashboard() -> None:
         "connection": {
             "tls": {"certificate_key_file": "/cert.pem", "private_key_file": "/key.pem"}
         },
-        "auth": {
-            "jwks": {
-                "url": "https://idp/jwks",
-                "issuers": "https://idp",
-                "audience": "aud",
-            }
-        },
     }
     assert rendered["scheduler"]["client_service"] == {"bind_addr": ":5051"} | expected
     assert (
         rendered["observatory"]["rest_api"]["service"]
         == {"bind_addr": ":3001"} | expected
     )
+    # one setting for the engine: 0.11.2 ignores it within a service
+    assert rendered["auth"] == {
+        "jwks": {"url": "https://idp/jwks", "issuers": "https://idp", "audience": "aud"}
+    }
+    assert "auth" not in _worker(spec)
+
+
+def test_no_auth_without_jwks() -> None:
+    tls = Tls(cert_file="/cert.pem", key_file="/key.pem")
+    assert "auth" not in _scheduler(build_spec(license="/license.json", tls=tls))
+    assert "auth" not in _scheduler(build_spec(license="/license.json"))
 
 
 def test_resolved_ports_bound_and_advertised() -> None:
