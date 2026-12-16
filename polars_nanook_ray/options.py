@@ -215,46 +215,6 @@ class Ports(BaseModel):
     telemetry: int | None = None
 
 
-class Jwks(BaseModel):
-    """Require a JWT validated against a JWKS endpoint on the client port and dashboard.
-
-    Parameters
-    ----------
-    url
-        The JWKS endpoint.
-    issuer
-        The accepted JWT issuer.
-    audience
-        The accepted JWT audience.
-    """
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-    url: str
-    issuer: str
-    audience: str
-
-
-class Tls(BaseModel):
-    """Serve the client port and the dashboard over TLS.
-
-    Parameters
-    ----------
-    cert_file
-        Path to the PEM certificate on the scheduler's node.
-    key_file
-        Path to the PEM private key on the scheduler's node.
-    auth
-        Also require a JWT on the client port and the dashboard.
-    """
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-    cert_file: str
-    key_file: str
-    auth: Jwks | None = None
-
-
 class Autoscale(BaseModel):
     """Let the engine scale the workers to the queries.
 

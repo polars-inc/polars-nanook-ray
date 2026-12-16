@@ -28,7 +28,6 @@ if typing.TYPE_CHECKING:
         OutOfCore,
         Ports,
         ServiceAccount,
-        Tls,
     )
 
 logger = logging.getLogger(__name__)
@@ -92,9 +91,6 @@ class RayComputeContext(ClusterContext):
         The ports to listen on; those unset are picked free on each node. Ray may
         place two workers on one node, so a fixed `task` or `shuffle` port makes the
         second fail to start: leave those unset.
-    tls
-        Serve the client port and the dashboard over TLS, a `Tls` (or the mapping of
-        one); its `auth` also requires a JWT on them.
     worker_max_restarts
         How many times Ray restarts a worker, also on another node when its node is
         lost (-1 = unlimited).
@@ -152,7 +148,6 @@ class RayComputeContext(ClusterContext):
         temp_dir: str | os.PathLike[str] = "/var/tmp/polars/temporary-data",
         out_of_core: "OutOfCore | typing.Mapping[str, typing.Any] | None" = None,
         ports: "Ports | typing.Mapping[str, int | None] | None" = None,
-        tls: "Tls | typing.Mapping[str, typing.Any] | None" = None,
         worker_max_restarts: int = 3,
         scheduler_max_restarts: int = 3,
         reconcile_interval: float = 10.0,
