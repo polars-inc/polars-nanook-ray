@@ -13,7 +13,6 @@ from polars_nanook_ray.options import (
     Ports,
     ServiceAccount,
     Storage,
-    Tls,
     absolute_path,
 )
 
@@ -84,7 +83,6 @@ class ClusterSpec(BaseModel):
     temp_dir: str = "/var/tmp/polars/temporary-data"
     out_of_core: OutOfCore = OutOfCore()
     ports: Ports = Ports()
-    tls: Tls | None = None
     worker_max_restarts: int = Field(default=3, ge=-1)
     scheduler_max_restarts: int = Field(default=3, ge=-1)
     reconcile_interval: float = Field(default=10.0, ge=0)
@@ -161,7 +159,6 @@ def build_spec(
     temp_dir: str | os.PathLike[str] = "/var/tmp/polars/temporary-data",
     out_of_core: OutOfCore | typing.Mapping[str, typing.Any] | None = None,
     ports: Ports | typing.Mapping[str, int | None] | None = None,
-    tls: Tls | typing.Mapping[str, typing.Any] | None = None,
     worker_max_restarts: int = 3,
     scheduler_max_restarts: int = 3,
     reconcile_interval: float = 10.0,

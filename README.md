@@ -176,23 +176,6 @@ fixed `task` or `shuffle` ports the second then fails to start, with a
 `PortInUseError`. Leave those two unset unless every node has room for one worker
 only.
 
-`tls=Tls(cert_file=..., key_file=...)` serves the client port and the dashboard
-over TLS. `Tls(..., auth=Jwks(url=..., issuer=..., audience=...))` also makes
-both require a JWT validated against that JWKS endpoint:
-
-```py
-from polars_nanook_ray import Jwks, RayComputeContext, Tls
-
-RayComputeContext(
-    license="/path/to/license.json",
-    tls=Tls(
-        cert_file="/etc/polars/cert.pem",
-        key_file="/etc/polars/key.pem",
-        auth=Jwks(url="https://idp/jwks", issuer="https://idp", audience="polars"),
-    ),
-)
-```
-
 ## Worker placement
 
 Ray places the workers, as it does Spark executors in RayDP: each worker actor
@@ -407,7 +390,7 @@ These settings have no keyword and are set this way:
 | Lineage events to an endpoint   | `{"lineage": {"transport": {"http": {"endpoint": "https://..."}}}}` in both overrides              |
 | Cap worker memory               | `worker_overrides={"memory_limit": <bytes>}`, see [resource limits](#resource-requests-and-limits) |
 
-`license`, the storage keywords, `ports`, `autoscale`, `tls` and `out_of_core` also
+`license`, the storage keywords, `ports`, `autoscale` and `out_of_core` also
 accept plain mappings, so a whole cluster can come from a YAML file:
 
 ```py

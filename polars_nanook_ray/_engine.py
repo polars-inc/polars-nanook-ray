@@ -228,34 +228,13 @@ def _static_leader(leader: SchedulerAddress) -> dict:
     }
 
 
-def _secured(spec: "ClusterSpec", bind_port: int) -> dict:
-    service: dict = {"bind_addr": f":{bind_port}"}
-    if (tls := spec.tls) is None:
-        return service
-    service["connection"] = {
-        "tls": {
-            "certificate_key_file": tls.cert_file,
-            "private_key_file": tls.key_file,
-        }
-    }
-    if tls.auth is not None:
-        service["auth"] = {
-            "jwks": {
-                "url": tls.auth.url,
-                "issuers": tls.auth.issuer,
-                "audience": tls.auth.audience,
-            }
-        }
-    return service
-
-
 def _scheduler(spec: "ClusterSpec", ports: typing.Mapping[str, int]) -> dict:
     d: dict = {
         "enabled": True,
         "allow_local_scans": True,
         "allow_local_sinks": True,
         "deny_anonymous_users": False,
-        "client_service": _secured(spec, ports["client"]),
+        "client_service": {"bind_addr": f":{ports['client']}"},
         "worker_service": {"bind_addr": f":{ports['registration']}"},
         "anonymous_result_location": _storage(spec.anonymous_results),
     }
@@ -278,7 +257,7 @@ def _observatory(spec: "ClusterSpec", ports: typing.Mapping[str, int]) -> dict:
         "max_metrics_bytes_total": _OBSERVATORY_MAX_METRICS_BYTES,
         "database_path": OBSERVATORY_DATABASE,
         "service": {"bind_addr": f":{ports['telemetry']}"},
-        "rest_api": {"service": _secured(spec, ports["dashboard"])},
+        "rest_api": {"service": {"bind_addr": f":{ports['dashboard']}"}},
     }
 
 

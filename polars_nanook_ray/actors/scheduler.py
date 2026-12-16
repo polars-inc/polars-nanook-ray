@@ -141,8 +141,7 @@ class PolarsSchedulerActor:
 
     def endpoints(self) -> Endpoints:
         """Return the URLs to submit queries to and of the dashboard, if any."""
-        scheme = "http" if self._spec.tls is None else "https"
-        base = f"{scheme}://{self.scheduler_host}"
+        base = f"http://{self.scheduler_host}"
         return Endpoints(
             client=f"{base}:{self._ports['client']}",
             dashboard=(

@@ -17,11 +17,9 @@ from polars_nanook_ray._engine import (
 from polars_nanook_ray._spec import build_spec
 from polars_nanook_ray.options import (
     Autoscale,
-    Jwks,
     OutOfCore,
     ServiceAccount,
     Storage,
-    Tls,
 )
 
 if typing.TYPE_CHECKING:
@@ -205,36 +203,6 @@ def test_invalid_storage_rejected(storage: typing.Any, match: str) -> None:
 def test_invalid_keywords_rejected(keywords: dict, match: str) -> None:
     with pytest.raises(ValueError, match=match):
         build_spec(license="/license.json", **keywords)
-
-
-def test_tls_and_auth_secure_client_port_and_dashboard() -> None:
-    spec = build_spec(
-        license="/license.json",
-        tls=Tls(
-            cert_file="/cert.pem",
-            key_file="/key.pem",
-            auth=Jwks(url="https://idp/jwks", issuer="https://idp", audience="aud"),
-        ),
-    )
-
-    rendered = _scheduler(spec)
-    expected = {
-        "connection": {
-            "tls": {"certificate_key_file": "/cert.pem", "private_key_file": "/key.pem"}
-        },
-        "auth": {
-            "jwks": {
-                "url": "https://idp/jwks",
-                "issuers": "https://idp",
-                "audience": "aud",
-            }
-        },
-    }
-    assert rendered["scheduler"]["client_service"] == {"bind_addr": ":5051"} | expected
-    assert (
-        rendered["observatory"]["rest_api"]["service"]
-        == {"bind_addr": ":3001"} | expected
-    )
 
 
 def test_resolved_ports_bound_and_advertised() -> None:
@@ -536,11 +504,6 @@ def test_cluster_from_yaml_shaped_mappings() -> None:
         "shuffle_data": {"url": "s3://bucket/shuffle", "options": {"aws_region": "x"}},
         "anonymous_results": "gs://bucket/results",
         "ports": {"client": 6051, "task": 6000},
-        "tls": {
-            "cert_file": "/cert.pem",
-            "key_file": "/key.pem",
-            "auth": {"url": "https://idp/jwks", "issuer": "idp", "audience": "aud"},
-        },
         "scheduler_overrides": {"scheduler": {"default_partitions_per_worker": 4}},
     }
 
@@ -550,10 +513,6 @@ def test_cluster_from_yaml_shaped_mappings() -> None:
     assert scheduler["cluster_id"] == "from-yaml"
     assert scheduler["license"]["on_prem"]["cert_dir"] == "/certs"
     assert scheduler["scheduler"]["client_service"]["bind_addr"] == ":6051"
-    assert scheduler["scheduler"]["client_service"]["connection"]["tls"] == {
-        "certificate_key_file": "/cert.pem",
-        "private_key_file": "/key.pem",
-    }
     assert scheduler["scheduler"]["anonymous_result_location"] == {
         "gcs": {"url": "gs://bucket/results"}
     }
